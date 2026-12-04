@@ -1,0 +1,38 @@
+{
+  "name": "hassada-backend",
+  "version": "1.0.0",
+  "description": "Backend API for the HASSADA harvest cart app: harvest records, cart weights, QR receipts, buyers, offers, cooperatives, deliveries, market prices and voice commands.",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node scripts/migrate.js",
+    "seed": "node scripts/seed.js",
+    "weather-alerts": "node scripts/weather-alerts.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "expo": "^58.1.1",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  }
+}
