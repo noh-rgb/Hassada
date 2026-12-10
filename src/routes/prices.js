@@ -6,6 +6,9 @@ import { parse, tnd, crop, uuid } from '../lib/http.js';
 import { requireRole } from '../lib/auth.js';
 import { latestPrices, compareMarkets, comparePrice, fmtAr } from '../lib/prices.js';
 import { notify } from '../lib/notify.js';
+import { communityPrices, communityHistory, NOTE_EN, NOTE_AR } from '../lib/communityPrices.js';
+import { tunisDate } from '../lib/priceStats.js';
+import { config } from '../config.js';
 
 const r = Router();
 const quality = z.enum(['excellent', 'good', 'medium']).default('medium');
@@ -27,6 +30,36 @@ r.get('/', async (req, res) => {
     prices,
     note_ar: 'التغيّر مقارنة بالأمس. تختلف الأسعار حسب الجودة والكمية.',
   });
+});
+
+// Participatory prices: today's estimate per product (median, Q1–Q3, number of declarations).
+// Products nobody declared today are listed with status 'none'; no price is ever invented.
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
+const categoryFilter = z.enum(['vegetables', 'fruits', 'olives', 'grains', 'dairy', 'herbs', 'other']);
+r.get('/community', async (req, res) => {
+  const f = parse(z.object({
+    date: isoDate.optional(),
+    q: z.string().trim().max(40).optional(),
+    category: categoryFilter.optional(),
+    governorate: z.string().trim().toLowerCase().max(40).optional(),
+  }), req.query);
+  const date = f.date ?? tunisDate();
+  const prices = await communityPrices({ date, scope: f.governorate || 'all', category: f.category, q: f.q });
+  res.json({
+    date, scope: f.governorate || 'all', min_contributions: config.priceMinContributions,
+    count: prices.length, prices, note: NOTE_EN, note_ar: NOTE_AR,
+  });
+});
+
+r.get('/community/history', async (req, res) => {
+  const f = parse(z.object({
+    crop: z.string().trim().toLowerCase().min(1).max(40),
+    unit: z.enum(['kg', 'L', 'pcs']).default('kg'),
+    days: z.coerce.number().int().min(1).max(365).default(30),
+    governorate: z.string().trim().toLowerCase().max(40).optional(),
+  }), req.query);
+  const history = await communityHistory({ crop: f.crop, unit: f.unit, days: f.days, scope: f.governorate || 'all', until: tunisDate() });
+  res.json({ crop: f.crop, unit: f.unit, days: f.days, min_contributions: config.priceMinContributions, history, note: NOTE_EN, note_ar: NOTE_AR });
 });
 
 r.get('/history', async (req, res) => {

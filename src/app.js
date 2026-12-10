@@ -25,6 +25,8 @@ import inventory from './routes/inventory.js';
 import alerts from './routes/alerts.js';
 import tips from './routes/tips.js';
 import weather from './routes/weather.js';
+import crops from './routes/crops.js';
+import contributions from './routes/contributions.js';
 
 export function createApp() {
   const app = express();
@@ -58,6 +60,8 @@ export function createApp() {
   app.use('/api/deliveries', requireAuth, deliveries);
   app.use('/api/coops', requireAuth, coops);
   app.use('/api/prices', requireAuth, prices);
+  app.use('/api/crops', requireAuth, crops);
+  app.use('/api/contributions', requireAuth, contributions);
   app.use('/api/buyers', requireAuth, buyers);
   app.use('/api/buyer', requireAuth, buyer);
   app.use('/api/voice', requireAuth, voice);

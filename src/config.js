@@ -24,4 +24,6 @@ export const config = {
   weatherEnabled: env.WEATHER_ENABLED !== 'false',
   // Cart weighing rules
   maxCornerSpreadKg: Number(env.MAX_CORNER_SPREAD_KG || 25),
+  // Participatory prices: declarations needed before a daily estimate (median, quartiles) is published.
+  priceMinContributions: Math.max(1, Number(env.PRICE_MIN_CONTRIBUTIONS || 3)),
 };
